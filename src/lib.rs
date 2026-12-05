@@ -23,9 +23,14 @@
 //!
 //! ```toml
 //! [dependencies]
-//! bankid-rs = {
-//!     version = "0.1.0",
-//! }
+//! bankid = "0.4"
+//! ```
+//!
+//! For the blocking client, disable the default features and enable `sync`:
+//!
+//! ```toml
+//! [dependencies]
+//! bankid = { version = "0.4", default-features = false, features = ["sync"] }
 //! ```
 //!
 //! [`reqwest`](https://docs.rs/reqwest/#proxies) supports system proxies by
@@ -35,7 +40,7 @@
 //!
 //! ## Examples
 //!
-//! There are some available examples [(https://github.com/NicklasWallgren/bankid-rs/examples)]
+//! There are some available [examples](https://github.com/e-identification/bankid-rs/tree/master/examples).
 //!
 //!
 

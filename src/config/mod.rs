@@ -1,6 +1,6 @@
 //! BankID configuration objects.
 //!
-//! Used to populate [`Config`] that is ultimately used to construct a [`Client`][crate::Client].
+//! Used to populate [`Config`] that is ultimately used to construct a [`BankID`][crate::client::BankID].
 
 use std::convert::{TryFrom, TryInto};
 
@@ -43,7 +43,7 @@ impl TryFrom<Config> for reqwest::ClientBuilder {
     fn try_from(config: Config) -> Result<Self, Self::Error> {
         let certificates = Certificate::from_string(config.ca.as_str())?;
 
-        let mut builder = Self::new();
+        let mut builder = Self::new().tls_built_in_root_certs(false);
 
         builder = builder.identity(config.pkcs12.try_into()?);
 
@@ -61,7 +61,7 @@ impl TryFrom<Config> for reqwest::blocking::ClientBuilder {
     fn try_from(config: Config) -> Result<Self, Self::Error> {
         let certificates = Certificate::from_string(config.ca.as_str())?;
 
-        let mut builder = Self::new();
+        let mut builder = Self::new().tls_built_in_root_certs(false);
 
         builder = builder.identity(config.pkcs12.try_into()?);
 

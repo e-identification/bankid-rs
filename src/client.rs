@@ -19,7 +19,7 @@ use crate::{
 /// Client for communicating with the BankID API.
 ///
 /// The best way to instantiate the client is with an existing [`Config`]
-/// using [`Client::new`]
+/// using [`BankID::new`]
 #[derive(Builder, Clone, Debug)]
 pub struct BankID {
     pub(crate) client: Box<dyn http::HttpClient>,
@@ -29,7 +29,7 @@ impl BankID {
     /// Create and initialize a [`BankID`] using the given configuration.
     ///
     /// # Panics
-    /// Panics if the configuration supplied leads to an invalid [`HttpClient`].
+    /// Panics if the configuration supplied leads to an invalid HTTP client.
     /// Refer to the [`reqwest::ClientBuilder::build`] docs for information
     /// on situations where this might fail.
     pub fn new(config: Config) -> Self {
