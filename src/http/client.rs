@@ -70,7 +70,7 @@ impl HttpClient for Client {
 
     #[inline]
     fn post(&self, url: &str, payload: &Value) -> Result<String> {
-        let mut request: reqwest::blocking::RequestBuilder = self.inner.request(Method::POST, &self.endpoint_url(url));
+        let mut request: reqwest::blocking::RequestBuilder = self.inner.request(Method::POST, self.endpoint_url(url));
 
         request = request.json(payload);
 

@@ -11,17 +11,10 @@ jobs:
           - sync
     steps:
       - name: Checkout sources
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Install stable toolchain
-        uses: actions-rs/toolchain@v1
-        with:
-          profile: minimal
-          toolchain: stable
-          override: true
+        uses: dtolnay/rust-toolchain@stable
 
       - name: Run cargo test
-        uses: actions-rs/cargo@v1
-        with:
-          command: test
-          args: --tests --lib --no-default-features --features=${{ matrix.client }}
+        run: cargo +stable test --tests --lib --no-default-features --features=${{ matrix.client }}
