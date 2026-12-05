@@ -1,17 +1,17 @@
 [![Continuous Integration](https://github.com/e-identification/bankid-rs/workflows/test/badge.svg)](https://github.com/e-identification/bankid-rs/actions)
 [![License](https://img.shields.io/github/license/e-identification/bankid-rs)](https://github.com/e-identification/bankid-rs/blob/master/LICENSE)
 [![Crates.io](https://img.shields.io/crates/v/bankid.svg)](https://crates.io/crates/bankid)
-[![Docs](https://docs.rs/bankid/badge.svg)](https://docs.rs/crate/bankid/)
+[![Docs](https://docs.rs/bankid/badge.svg)](https://docs.rs/bankid/)
 
 # BankID-rs
 
 BankID-rs is a BankID SDK. It includes support for all the v6.0 features except /phone.
 
-To learn how to use BankID-rs, please refer to the [documentation](https://docs.rs/crate/bankid-rs/). There are some [examples that may be useful](./examples) as well.
+To learn how to use BankID-rs, please refer to the [documentation](https://docs.rs/bankid/). There are some [examples that may be useful](./examples) as well.
 
 ## Changelog
 
-Please see the [changelog](./CHANGELOG.md) for a release history and indications on how to upgrade from one version to another.
+Please see the [releases](https://github.com/e-identification/bankid-rs/releases) for a release history and indications on how to upgrade from one version to another.
 
 ## Contributing
 
@@ -23,16 +23,21 @@ We use GitHub Actions to make sure the codebase is consistent (`cargo +nightly f
 
 ## Building
 
-BankID-rs uses [`maybe_async`](https://docs.rs/maybe-async/0.2.0/maybe_async/) to switch between async and blocking clients, which is triggered inside `Cargo.toml`. So that must be taken into account when building `bankid-rs`. Read the Configuration section in the docs for more information about how to build, and more.
+BankID-rs uses [`maybe_async`](https://docs.rs/maybe-async/latest/maybe_async/) to switch between async and blocking clients, which is triggered inside `Cargo.toml`. So that must be taken into account when building `bankid`. Read the Configuration section in the docs for more information about how to build, and more.
 
 ```sh
 $ cargo build
 ```
 
-`bankid-rs` is also available as the `blocking` interface
+`bankid` is also available as a blocking client
 
 ```sh
-$ cargo build --features sync
+$ cargo build --no-default-features --features sync
+```
+
+```toml
+[dependencies]
+bankid = { version = "0.4", default-features = false, features = ["sync"] }
 ```
 
 ## License

@@ -74,7 +74,7 @@ impl HttpClient for Client {
 
         request = request.json(payload);
 
-        let response = request.send().unwrap();
+        let response = request.send()?;
 
         if response.status().is_success() {
             return response.text().map_err(Into::into);

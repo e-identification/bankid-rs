@@ -28,7 +28,47 @@ fn test_authenticate() {
 fn test_sign() {}
 
 #[test]
-fn test_collect() {}
+fn test_collect() {
+    let json_str = r#"{"orderRef":"131daac9-16c6-4618-beb0-365768f37288","status":"pending","hintCode":"userMrtd"}"#;
+
+    let collect: Collect = serde_json::from_str(json_str).unwrap();
+
+    assert_eq!(Status::Pending, collect.status);
+    assert_eq!(Some(HintCode::UserMRTD), collect.hint_code);
+}
+
+#[test]
+fn test_collect_unknown_hint_code() {
+    let json_str = r#"{"orderRef":"131daac9-16c6-4618-beb0-365768f37288","status":"failed","hintCode":"someFutureHintCode"}"#;
+
+    let collect: Collect = serde_json::from_str(json_str).unwrap();
+
+    assert_eq!(Status::Failed, collect.status);
+    assert_eq!(Some(HintCode::Unknown), collect.hint_code);
+}
+
+#[test]
+fn test_collect_complete() {
+    let completion_data = |step_up: &str| {
+        format!(
+            r#"{{"orderRef":"131daac9-16c6-4618-beb0-365768f37288","status":"complete","completionData":{{"user":{{"personalNumber":"190000000000","name":"Karl Karlsson","givenName":"Karl","surname":"Karlsson"}},"device":{{"ipAddress":"192.168.0.1","uhi":"OZvYM9VvyiAmG7NA5jU5zqGcVpo="}},"bankIdIssueDate":"2020-02-01",{}"signature":"<base64-encoded data>","ocspResponse":"<base64-encoded data>"}}}}"#,
+            step_up
+        )
+    };
+
+    let step_up = |json_str: String| {
+        serde_json::from_str::<Collect>(&json_str)
+            .unwrap()
+            .completion_data
+            .unwrap()
+            .step_up
+    };
+
+    assert_eq!(None, step_up(completion_data("")));
+    assert_eq!(Some(true), step_up(completion_data(r#""stepUp":{"mrtd":true},"#)));
+    assert_eq!(Some(false), step_up(completion_data(r#""stepUp":{"mrtd":false},"#)));
+    assert_eq!(Some(true), step_up(completion_data(r#""stepUp":true,"#)));
+}
 
 #[test]
 fn test_cancel() {}
