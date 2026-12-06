@@ -12,6 +12,7 @@ use crate::{
         authenticate::{Authenticate, AuthenticatePayload},
         cancel::{Cancel, CancelPayload},
         collect::{Collect, CollectPayload},
+        phone::{PhoneAuthenticate, PhoneAuthenticatePayload, PhoneSign, PhoneSignPayload},
         sign::{Sign, SignPayload},
     },
 };
@@ -33,8 +34,8 @@ impl BankID {
     /// Refer to the [`reqwest::ClientBuilder::build`] docs for information
     /// on situations where this might fail.
     pub fn new(config: Config) -> Self {
-        let client =
-            http::client::Client::try_from(config).expect("Could not create a client from the supplied config");
+        let client = <http::client::Client as HttpClient>::try_from(config)
+            .expect("Could not create a client from the supplied config");
 
         Self {
             client: Box::new(client),
@@ -58,6 +59,26 @@ impl BankID {
     #[maybe_async]
     pub async fn sign(&self, payload: SignPayload) -> Result<Sign> {
         let result = self.client.post("/sign", &json!(payload)).await?;
+        self.convert_result(&result)
+    }
+
+    /// Phone authenticate - Initiates an authentication order when the user is talking to the RP over the phone.
+    ///
+    /// Use the collect method to query the status of the order.
+    /// If the request is successful, the orderRef is returned.
+    #[maybe_async]
+    pub async fn phone_authenticate(&self, payload: PhoneAuthenticatePayload) -> Result<PhoneAuthenticate> {
+        let result = self.client.post("/phone/auth", &json!(payload)).await?;
+        self.convert_result(&result)
+    }
+
+    /// Phone sign - Initiates a sign order when the user is talking to the RP over the phone.
+    ///
+    /// Use the collect method to query the status of the order.
+    /// If the request is successful, the orderRef is returned.
+    #[maybe_async]
+    pub async fn phone_sign(&self, payload: PhoneSignPayload) -> Result<PhoneSign> {
+        let result = self.client.post("/phone/sign", &json!(payload)).await?;
         self.convert_result(&result)
     }
 

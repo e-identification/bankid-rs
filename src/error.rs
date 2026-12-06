@@ -23,7 +23,7 @@ pub type Result<T, E = Error> = std::result::Result<T, E>;
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("request error: {0}")]
-    Request(String),
+    Request(#[from] reqwest::Error),
 
     #[error("status code {0}: {1}")]
     StatusCode(u16, String),
@@ -92,12 +92,6 @@ impl Error {
                 .unwrap_or_else(|_| status.into()),
             status => status.into(),
         }
-    }
-}
-
-impl From<reqwest::Error> for Error {
-    fn from(err: reqwest::Error) -> Self {
-        Self::Request(err.to_string())
     }
 }
 

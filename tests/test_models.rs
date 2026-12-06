@@ -49,25 +49,85 @@ fn test_collect_unknown_hint_code() {
 
 #[test]
 fn test_collect_complete() {
-    let completion_data = |step_up: &str| {
-        format!(
-            r#"{{"orderRef":"131daac9-16c6-4618-beb0-365768f37288","status":"complete","completionData":{{"user":{{"personalNumber":"190000000000","name":"Karl Karlsson","givenName":"Karl","surname":"Karlsson"}},"device":{{"ipAddress":"192.168.0.1","uhi":"OZvYM9VvyiAmG7NA5jU5zqGcVpo="}},"bankIdIssueDate":"2020-02-01",{}"signature":"<base64-encoded data>","ocspResponse":"<base64-encoded data>"}}}}"#,
-            step_up
+    let json_str = r#"{"orderRef":"131daac9-16c6-4618-beb0-365768f37288","status":"complete","completionData":{"user":{"personalNumber":"190000000000","name":"Karl Karlsson","givenName":"Karl","surname":"Karlsson"},"device":{"ipAddress":"192.168.0.1","uhi":"OZvYM9VvyiAmG7NA5jU5zqGcVpo="},"stepUp":{"mrtd":true},"bankIdIssueDate":"2020-02-01Z","signature":"<base64-encoded data>","ocspResponse":"<base64-encoded data>","risk":"low"}}"#;
+
+    let completion_data = serde_json::from_str::<Collect>(json_str)
+        .unwrap()
+        .completion_data
+        .unwrap();
+
+    assert_eq!(Some(StepUp { mrtd: true, face: false }), completion_data.step_up);
+    assert_eq!(Some(Risk::Low), completion_data.risk);
+    assert_eq!("190000000000", completion_data.user.personal_number);
+}
+
+#[test]
+fn test_authenticate_payload() {
+    let payload = AuthenticatePayloadBuilder::default()
+        .end_user_ip("192.168.1.2".to_string())
+        .return_risk(true)
+        .return_url("https://bankid.example/auth#nonce=a3618c72".to_string())
+        .app(
+            AppBuilder::default()
+                .app_identifier("com.example".to_string())
+                .device_os("IOS 16.7.7".to_string())
+                .build()
+                .unwrap(),
         )
-    };
+        .requirement(
+            RequirementBuilder::default()
+                .step_up(vec![StepUpMethod::Mrtd, StepUpMethod::Face])
+                .build()
+                .unwrap(),
+        )
+        .build()
+        .unwrap();
 
-    let step_up = |json_str: String| {
-        serde_json::from_str::<Collect>(&json_str)
-            .unwrap()
-            .completion_data
-            .unwrap()
-            .step_up
-    };
+    assert_eq!(
+        serde_json::json!({
+            "endUserIp": "192.168.1.2",
+            "requirement": {"stepUp": ["mrtd", "face"]},
+            "returnRisk": true,
+            "returnUrl": "https://bankid.example/auth#nonce=a3618c72",
+            "app": {"appIdentifier": "com.example", "deviceOS": "IOS 16.7.7"}
+        }),
+        serde_json::to_value(payload).unwrap()
+    );
+}
 
-    assert_eq!(None, step_up(completion_data("")));
-    assert_eq!(Some(true), step_up(completion_data(r#""stepUp":{"mrtd":true},"#)));
-    assert_eq!(Some(false), step_up(completion_data(r#""stepUp":{"mrtd":false},"#)));
-    assert_eq!(Some(true), step_up(completion_data(r#""stepUp":true,"#)));
+#[test]
+fn test_phone_payloads() {
+    let auth = PhoneAuthenticatePayloadBuilder::default()
+        .personal_number("200001012384".to_string())
+        .call_initiator(CallInitiator::RP)
+        .build()
+        .unwrap();
+
+    assert_eq!(
+        serde_json::json!({"personalNumber": "200001012384", "callInitiator": "RP"}),
+        serde_json::to_value(auth).unwrap()
+    );
+
+    let sign = PhoneSignPayloadBuilder::default()
+        .personal_number("200001012384".to_string())
+        .call_initiator(CallInitiator::User)
+        .user_visible_data("SGVsbG8=".to_string())
+        .user_visible_data_format(UserVisibleDataFormat::Plaintext)
+        .build()
+        .unwrap();
+
+    assert_eq!(
+        serde_json::json!({
+            "personalNumber": "200001012384",
+            "callInitiator": "user",
+            "userVisibleData": "SGVsbG8=",
+            "userVisibleDataFormat": "plaintext"
+        }),
+        serde_json::to_value(sign).unwrap()
+    );
+
+    let response: PhoneAuthenticate = serde_json::from_str(r#"{"orderRef":"131daac9"}"#).unwrap();
+    assert_eq!("131daac9", response.order_ref);
 }
 
 #[test]
