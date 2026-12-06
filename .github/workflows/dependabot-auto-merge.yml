@@ -15,8 +15,17 @@ jobs:
         uses: dependabot/fetch-metadata@v3
         with:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
+      # Dependabot reports 0.x bumps such as 0.22 -> 0.23 as minor, but Cargo treats them as breaking.
+      - name: Check that every update is semver-compatible
+        id: compatible
+        env:
+          DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+        run: |
+          compatible=$(jq 'all(.[]; .updateType == "version-update:semver-patch"
+            or (.updateType == "version-update:semver-minor" and (.newVersion | startswith("0.") | not)))' <<< "$DEPENDENCIES")
+          echo "compatible=$compatible" >> "$GITHUB_OUTPUT"
       - name: Enable auto-merge for Dependabot PRs
-        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+        if: steps.compatible.outputs.compatible == 'true'
         run: gh pr merge --auto --merge "$PR_URL"
         env:
           PR_URL: ${{github.event.pull_request.html_url}}
