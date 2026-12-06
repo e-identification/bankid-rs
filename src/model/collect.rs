@@ -1,5 +1,5 @@
 use derive_builder::Builder;
-use serde::{Deserialize, Deserializer, Serialize};
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -23,6 +23,9 @@ pub enum HintCode {
     UserMRTD,
     UserCallConfirm,
     UserSign,
+    Processing,
+    UserStepUp,
+    UserFace,
     // Failed
     ExpiredTransaction,
     CertificateErr,
@@ -31,6 +34,11 @@ pub enum HintCode {
     StartFailed,
     UserDeclinedCall,
     NotSupportedByUserApp,
+    MrtdVerificationFailed,
+    FacialRecognitionFailed,
+    NfcNotSupportedByDevice,
+    MultipleBankIdsOnDevice,
+    StepUpFailed,
     /// A hint code not known by this version of the crate.
     #[serde(other)]
     Unknown,
@@ -72,39 +80,42 @@ pub struct CompletionData {
     /// The date the BankID was issued to the user.
     pub bank_id_issue_date: String,
     /// Information about extra verifications that were part of the transaction.
-    /// mrtd: Indicate if there was a check of the mrtd (machine readable travel document).
-    /// True if the mrtd check was performed and passed.
-    #[serde(default, deserialize_with = "deserialize_step_up")]
-    pub step_up: Option<bool>,
+    pub step_up: Option<StepUp>,
     /// The signature. Base64-encoded
     pub signature: String,
+    /// The OCSP response. Base64-encoded
     pub ocsp_response: String,
+    /// The risk level of the order. Only returned if requested with `return_risk`, and it may be absent if the
+    /// risk could not be calculated.
+    pub risk: Option<Risk>,
 }
 
-/// Accepts `stepUp` both as `{"mrtd": bool}` and as a plain `bool`.
-fn deserialize_step_up<'de, D>(deserializer: D) -> Result<Option<bool>, D::Error>
-where
-    D: Deserializer<'de>,
-{
-    #[derive(Deserialize)]
-    struct StepUp {
-        #[serde(default)]
-        mrtd: bool,
-    }
+/// Information about extra verifications that were part of the transaction.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct StepUp {
+    /// Whether an MRTD check was performed before the order was completed.
+    #[serde(default)]
+    pub mrtd: bool,
+    /// Whether the order was stepped up with facial recognition.
+    #[serde(default)]
+    pub face: bool,
+}
 
-    #[derive(Deserialize)]
-    #[serde(untagged)]
-    enum StepUpRepr {
-        Bool(bool),
-        Object(StepUp),
-    }
-
-    Ok(
-        Option::<StepUpRepr>::deserialize(deserializer)?.map(|step_up| match step_up {
-            StepUpRepr::Bool(mrtd) => mrtd,
-            StepUpRepr::Object(StepUp { mrtd }) => mrtd,
-        }),
-    )
+/// The risk level of an order based on the data available in the order.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+#[non_exhaustive]
+pub enum Risk {
+    /// No or low risk identified in the available order data.
+    Low,
+    /// Might require further action, investigation or follow-up based on the order data.
+    Moderate,
+    /// The order should be blocked or cancelled and needs further action, investigation or follow-up.
+    High,
+    /// A risk level not known by this version of the crate.
+    #[serde(other)]
+    Unknown,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq, Builder)]

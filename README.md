@@ -5,7 +5,7 @@
 
 # BankID-rs
 
-BankID-rs is a BankID SDK. It includes support for all the v6.0 features except /phone.
+BankID-rs is a BankID SDK. It supports the v6.0 auth, sign, phone auth, phone sign, collect and cancel endpoints. The payment endpoints are not supported yet.
 
 To learn how to use BankID-rs, please refer to the [documentation](https://docs.rs/bankid/). There are some [examples that may be useful](./examples) as well.
 
@@ -37,7 +37,7 @@ $ cargo build --no-default-features --features sync
 
 ```toml
 [dependencies]
-bankid = { version = "0.4", default-features = false, features = ["sync"] }
+bankid = { version = "0.5", default-features = false, features = ["sync"] }
 ```
 
 ## License
