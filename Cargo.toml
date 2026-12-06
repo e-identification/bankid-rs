@@ -1,8 +1,8 @@
 [package]
 name = "bankid"
-version = "0.4.0"
+version = "0.5.0"
 authors = ["Nicklas Wallgren <nicklas.wallgren@gmail.com>", "Daniel L <https://github.com/dlq84>"]
-edition = "2018"
+edition = "2021"
 license = "MIT"
 readme = "README.md"
 description = "BankID API SDK"
@@ -12,10 +12,9 @@ keywords = ["bankid", "api", "sdk"]
 
 [dependencies]
 async-trait = { version = "0.1.81", optional = true }
-base64 = "0.22.1"
 derive_builder = "0.20.0"
 maybe-async = "0.2.10"
-reqwest = { version = "0.12.5", default-features = false, features = [
+reqwest = { version = "0.13", default-features = false, features = [
   "json",
   "socks",
   "blocking",
@@ -24,16 +23,14 @@ serde = { version = "1.0.208", features = ["derive"] }
 serde_json = "1.0.125"
 thiserror = "2.0"
 url = "2.5.2"
-pem = "3.0.4"
+pem = "4.0"
 dyn-clone = "1.0.17"
 ring = "0.17.7"
 hex = "0.4.3"
 
 [dev-dependencies]
-env_logger = "0.11.5"
+base64 = "0.23"
 tokio = { version = "1.39", features = ["full"] }
-futures = "0.3.5"
-rand = "0.8.3"
 
 [features]
 default = ["__async", "reqwest/native-tls"]

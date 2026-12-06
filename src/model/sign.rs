@@ -1,7 +1,7 @@
 use derive_builder::Builder;
 use serde::{Deserialize, Serialize};
 
-use crate::model::Requirement;
+use crate::model::{App, Requirement, Web};
 
 use super::UserVisibleDataFormat;
 
@@ -49,4 +49,22 @@ pub struct SignPayload {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[builder(default = "Option::None")]
     pub requirement: Option<Requirement>,
+    /// If set to true, a risk indicator is included in the collect response when the order completes.
+    /// The risk indication requires that `end_user_ip` is correct.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(default = "Option::None")]
+    pub return_risk: Option<bool>,
+    /// The URL called when an order started on the same device (with the autostart token) completes.
+    /// It should include a nonce to the session.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(default = "Option::None")]
+    pub return_url: Option<String>,
+    /// Information about the app the order is started from. Can not be combined with `web`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(default = "Option::None")]
+    pub app: Option<App>,
+    /// Information about the web page the order is started from. Can not be combined with `app`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[builder(default = "Option::None")]
+    pub web: Option<Web>,
 }

@@ -12,6 +12,9 @@
 //! ### Sign
 //! Initiates an signing order.
 //!
+//! ### Phone authentication and phone sign
+//! Initiates an authentication or signing order when the user is talking to the RP over the phone.
+//!
 //! ## Collect
 //! Collects the result of a sign or auth order using the orderRef as reference. RP should keep on
 //! calling collect every two seconds as long as status indicates pending. RP must abort if status
@@ -23,14 +26,14 @@
 //!
 //! ```toml
 //! [dependencies]
-//! bankid = "0.4"
+//! bankid = "0.5"
 //! ```
 //!
 //! For the blocking client, disable the default features and enable `sync`:
 //!
 //! ```toml
 //! [dependencies]
-//! bankid = { version = "0.4", default-features = false, features = ["sync"] }
+//! bankid = { version = "0.5", default-features = false, features = ["sync"] }
 //! ```
 //!
 //! [`reqwest`](https://docs.rs/reqwest/#proxies) supports system proxies by
